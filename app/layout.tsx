@@ -4,6 +4,7 @@ import "./globals.css"
 import { SiteNavbar } from "@/components/site-navbar"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
+import { ToastContainer } from "react-toastify";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'})
 
@@ -23,11 +24,12 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
-      <body className="min-h-screen bg-[#0a0a0a] text-neutral-100">
+      <body className="min-h-screen bg-[#010103] text-neutral-100">
         <ThemeProvider>
           <SiteNavbar />
           {children}
         </ThemeProvider>
+        <ToastContainer />
       </body>
     </html>
   )
