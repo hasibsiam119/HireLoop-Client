@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
+import { SiteNavbar } from "@/components/site-navbar"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 
@@ -22,8 +23,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="min-h-screen bg-[#0a0a0a] text-neutral-100">
+        <ThemeProvider>
+          <SiteNavbar />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   )
