@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ImageIcon, Lock, Mail, User } from "lucide-react"
+import { Briefcase, ImageIcon, Lock, Mail, Search, ShieldCheck, User } from "lucide-react"
 
 import { AuthField } from "@/components/auth/auth-field"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -39,18 +39,45 @@ function GoogleIcon() {
 const focusRing =
   "outline-none focus-visible:ring-2 focus-visible:ring-[#5c53fe]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#010103]"
 
+const ROLES = [
+  {
+    value: "seeker",
+    label: "Seeker",
+    description: "Looking for a job",
+    icon: Search,
+  },
+  {
+    value: "recruiter",
+    label: "Recruiter",
+    description: "Hiring talent",
+    icon: Briefcase,
+  },
+  {
+    value: "admin",
+    label: "Admin",
+    description: "Managing the platform",
+    icon: ShieldCheck,
+  },
+] as const
+
+type Role = (typeof ROLES)[number]["value"]
+
 export function SignUpForm() {
   const router = useRouter()
+  const [role, setRole] = React.useState<Role>("seeker")
  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
    const values = Object.fromEntries(formData.entries()) as { name: string, image: string, email: string, password: string }
 
-    const { data, error } = await authClient.signUp.email({
+    const payload = {
       ...values,
-      callbackURL: "/" // A URL to redirect to after the user verifies their email (optional)
-    })
+      role,
+      callbackURL: "/", // A URL to redirect to after the user verifies their email (optional)
+    }
+
+    const { data, error } = await authClient.signUp.email(payload)
     if(error){
       toast.error(error.message ?? "Unable to SignUp. Please try again.",)
       return
@@ -116,6 +143,62 @@ export function SignUpForm() {
           minLength={8}
           helper="Use at least 8 characters."
         />
+
+        <fieldset className="space-y-2.5">
+          <legend className="text-[13px] font-medium text-neutral-300">
+            I am joining as
+          </legend>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {ROLES.map((option) => {
+              const Icon = option.icon
+              const selected = role === option.value
+              return (
+                <label
+                  key={option.value}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors",
+                    "focus-within:ring-2 focus-within:ring-[#5c53fe]/70 focus-within:ring-offset-2 focus-within:ring-offset-[#0b0b0d]",
+                    selected
+                      ? "border-[#5c53fe]/60 bg-[#5c53fe]/10"
+                      : "border-white/10 bg-[#101010] hover:border-white/20",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value={option.value}
+                    required
+                    checked={selected}
+                    onChange={() => setRole(option.value)}
+                    className="sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                      selected
+                        ? "border-[#5c53fe] bg-[#5c53fe]"
+                        : "border-white/30 bg-[#0b0b0d]",
+                    )}
+                  >
+                    {selected && (
+                      <span className="size-1.5 rounded-full bg-white" />
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium text-white">
+                      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                      {option.label}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-neutral-500">
+                      {option.description}
+                    </span>
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
 
         <div className="flex items-start gap-2.5">
           <Checkbox
