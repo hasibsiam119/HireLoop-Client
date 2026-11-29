@@ -66,6 +66,13 @@ export function SiteNavbar() {
   const handleSignout = async () => {
     await authClient.signOut();
   };
+  const navLinks = [
+    { label: "Browse Jobs", href: "/jobs" },
+    { label: "Company", href: "/company" },
+    { label: "Pricing", href: "/pricing" },
+    { label: "Dashboard", href: `dashboard/${user?.role}`},
+  ]
+
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#010103] px-4 pt-4 sm:px-6 lg:px-8">

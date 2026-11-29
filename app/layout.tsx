@@ -26,7 +26,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#010103] text-neutral-100">
         <ThemeProvider>
-          <SiteNavbar />
+         
           {children}
         </ThemeProvider>
         <ToastContainer />
