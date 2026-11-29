@@ -26,12 +26,13 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { createJob } from "@/lib/actions/jobs"
 
 const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"] as const
 
 type JobType = (typeof jobTypes)[number]
 
-type JobForm = {
+export type JobForm = {
     title: string
     companyName: string
     category: string
@@ -124,10 +125,11 @@ const CreateNewJobs = () => {
         setForm((current) => ({ ...current, [key]: value }))
     }
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async(event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         console.log("New job:", form)
-        toast.success("Job published successfully")
+        const result =await createJob(form)
+        console.log("created Job",result);
     }
 
     return (
