@@ -2,24 +2,16 @@
 
 import { useState } from "react"
 import {
-    Briefcase,
     Building2,
-    Code2,
     MapPin,
-    Megaphone,
     MoreVertical,
-    Package,
-    Palette,
     Pencil,
-    Settings2,
     Trash2,
-    TrendingUp,
     Users,
-    Wallet,
-    type LucideIcon,
 } from "lucide-react"
 import { toast } from "react-toastify"
 
+import { JobIcon } from "@/components/jobs/job-icon"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -33,91 +25,10 @@ import {
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { deleteJob } from "@/lib/api/jobs"
+import { formatDeadline, formatSalary, getDaysLeft } from "@/lib/jobs/format"
 import type { JobListItem } from "@/lib/types/jobs"
 
 export type { JobListItem } from "@/lib/types/jobs"
-
-const categoryConfig: Record<string, { icon: LucideIcon; className: string }> = {
-    "Engineering & Tech": { icon: Code2, className: "bg-[#5c53fe]/15 text-[#a5a0ff]" },
-    Design: { icon: Palette, className: "bg-orange-500/15 text-orange-400" },
-    Product: { icon: Package, className: "bg-sky-500/15 text-sky-400" },
-    Marketing: { icon: Megaphone, className: "bg-pink-500/15 text-pink-400" },
-    Sales: { icon: TrendingUp, className: "bg-emerald-500/15 text-emerald-400" },
-    Operations: { icon: Settings2, className: "bg-neutral-500/15 text-neutral-300" },
-    Finance: { icon: Wallet, className: "bg-teal-500/15 text-teal-400" },
-}
-
-const fallbackCategory = { icon: Briefcase, className: "bg-white/10 text-neutral-300" }
-
-const frequencySuffix: Record<string, string> = {
-    "Per Hour": "/ hr",
-    "Per Month": "/ mo",
-    "Per Year": "/ yr",
-}
-
-const formatSalary = (job: JobListItem) => {
-    if (!job.minSalary && !job.maxSalary) return "Not specified"
-
-    const min = job.minSalary ? `$${job.minSalary}` : ""
-    const max = job.maxSalary ? `$${job.maxSalary}` : ""
-    const range = min && max ? `${min} - ${max}` : min || max
-
-    return `${range} ${frequencySuffix[job.frequency] ?? ""}`.trim()
-}
-
-const parseDate = (value: string) => {
-    if (!value) return null
-
-    const date = new Date(value)
-    return Number.isNaN(date.getTime()) ? null : date
-}
-
-const formatDeadline = (deadline: string) => {
-    const date = parseDate(deadline)
-
-    return date
-        ? date.toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-              timeZone: "UTC",
-          })
-        : "No deadline"
-}
-
-const getDaysLeft = (deadline: string) => {
-    const end = parseDate(deadline)
-    if (!end) return null
-
-    const today = new Date()
-    const endDay = Date.UTC(
-        end.getUTCFullYear(),
-        end.getUTCMonth(),
-        end.getUTCDate(),
-    )
-    const todayDay = Date.UTC(
-        today.getUTCFullYear(),
-        today.getUTCMonth(),
-        today.getUTCDate(),
-    )
-
-    return Math.round((endDay - todayDay) / 86_400_000)
-}
-
-function JobIcon({ category }: { category: string }) {
-    const { icon: Icon, className } = categoryConfig[category] ?? fallbackCategory
-
-    return (
-        <span
-            className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                className,
-            )}
-        >
-            <Icon className="size-4" />
-        </span>
-    )
-}
 
 function StatusBadge({ deadline }: { deadline: string }) {
     const daysLeft = getDaysLeft(deadline)
