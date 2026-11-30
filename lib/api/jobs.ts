@@ -1,7 +1,7 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL
 
-export const getJobs = async () => {
-    const res = await fetch(`${BASE_URL}/jobs`, { cache: "no-store" })
+export const getJobs = async (query ='') => {
+    const res = await fetch(`${BASE_URL}/jobs?${query}`, { cache: "no-store" })
 
     if (!res.ok) {
         throw new Error(`Failed to fetch jobs: ${res.status}`)

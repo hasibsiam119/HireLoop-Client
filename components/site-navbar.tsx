@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 
 
 const navLinks = [
-  { label: "Browse Jobs", href: "/jobs" },
+  { label: "Browse Jobs", href: "/browse-jobs" },
   { label: "Company", href: "/company" },
   { label: "Pricing", href: "/pricing" },
 ]
@@ -67,7 +67,7 @@ export function SiteNavbar() {
     await authClient.signOut();
   };
   const navLinks = [
-    { label: "Browse Jobs", href: "/jobs" },
+    { label: "Browse Jobs", href: "/browse-jobs" },
     { label: "Company", href: "/company" },
     { label: "Pricing", href: "/pricing" },
     { label: "Dashboard", href: `dashboard/${user?.role}`},
