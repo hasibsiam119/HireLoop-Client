@@ -38,4 +38,12 @@ export type JobForm = {
 export type JobListItem = JobForm & {
     _id: string
     applicants: number
+    // Optional fields: the job form does not collect these yet, but richer job
+    // documents (or a future backend) can provide them.
+    description?: string
+    experience?: string
+    benefits?: string[]
+    companyOverview?: string
+    companySize?: string
+    companyWebsite?: string
 }

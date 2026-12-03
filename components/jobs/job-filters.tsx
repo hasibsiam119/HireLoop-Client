@@ -4,6 +4,7 @@ import { useState } from "react"
 
 import { Checkbox } from "@/components/ui/checkbox"
 import { JOB_CATEGORIES, JOB_TYPES } from "@/lib/types/jobs"
+import { useRouter } from "next/navigation"
 
 const compactNumber = new Intl.NumberFormat("en-US", {
     notation: "compact",
@@ -32,7 +33,7 @@ function FilterGroup({
     options: readonly string[]
     counts: Record<string, number>
     selected: string | null
-    onSelect: (value: string) => void
+    onSelect: (value: string | null) => void
 }) {
     return (
         <div className="space-y-3">
@@ -55,6 +56,9 @@ function FilterGroup({
                                 value={option}
                                 checked={selected === option}
                                 onChange={() => onSelect(option)}
+                                onClick={() => {
+                                    if (selected === option) onSelect(null)
+                                }}
                                 className="size-4 shrink-0 cursor-pointer accent-[#5c53fe] [color-scheme:dark]"
                             />
                             <label
@@ -86,21 +90,38 @@ export function JobFilters({
     const [category, setCategory] = useState<string | null>(null)
     const [remoteOnly, setRemoteOnly] = useState(false)
 
-    const handleJobTypeChange = (value: string) => {
-        setJobType(value)
-        onJobTypeChange?.(value)
+    const router = useRouter()
+
+    const updateUrl = (name: string, value: string | null) => {
+        const params = new URLSearchParams(window.location.search)
+
+        if (value) {
+            params.set(name, value)
+        } else {
+            params.delete(name)
+        }
+
+        router.push(`/browse-jobs?${params.toString()}`)
     }
 
-    const handleCategoryChange = (value: string) => {
+    const handleJobTypeChange = (value: string | null) => {
+        setJobType(value)
+        onJobTypeChange?.(value)
+        updateUrl("jobType", value)
+    }
+
+    const handleCategoryChange = (value: string | null) => {
         setCategory(value)
         onCategoryChange?.(value)
+        updateUrl("category", value)
     }
 
     const handleRemoteChange = (checked: boolean) => {
         setRemoteOnly(checked)
         onRemoteChange?.(checked)
+        updateUrl("isRemote", checked ? "true" : null)
     }
-
+ 
     return (
         <div className="rounded-xl border border-white/10 bg-[#0b0b0d] p-4">
             <h2 className="text-sm font-semibold text-white">Filters</h2>
@@ -108,7 +129,7 @@ export function JobFilters({
             <div className="mt-5">
                 <FilterGroup
                     title="Job Type"
-                    name="job-type"
+                    name="jobType"
                     options={JOB_TYPES}
                     counts={jobTypeCounts}
                     selected={jobType}
@@ -120,7 +141,7 @@ export function JobFilters({
 
             <FilterGroup
                 title="Category"
-                name="job-category"
+                name="category"
                 options={JOB_CATEGORIES}
                 counts={categoryCounts}
                 selected={category}
@@ -133,6 +154,7 @@ export function JobFilters({
                 <div className="flex items-center gap-2.5">
                     <Checkbox
                         id="remote-only"
+                        name='isRemote'
                         checked={remoteOnly}
                         onCheckedChange={handleRemoteChange}
                     />

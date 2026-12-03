@@ -1,6 +1,7 @@
 "use client"
 
 import { Search } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 export type JobSearchProps = {
     defaultValue?: string
@@ -8,10 +9,16 @@ export type JobSearchProps = {
 }
 
 export function JobSearch({ defaultValue = "", onSearch }: JobSearchProps) {
-
+    const router = useRouter()
     const handleSearch = (e: React.FormEvent<HTMLFormElement>)=>{
         e.preventDefault()
+        const formData = new FormData(e.currentTarget)
+        const data = Object.fromEntries(formData.entries())
+        const search = data.searchField
         
+        const params = new URLSearchParams()
+        params.set('search',search as string)
+        router.push(`/browse-jobs?${params.toString()}`)
     }
     return (
         <form
@@ -27,7 +34,7 @@ export function JobSearch({ defaultValue = "", onSearch }: JobSearchProps) {
                     />
                     <input
                         type="search"
-                        name="q"
+                        name="searchField"
                         defaultValue={defaultValue}
                         placeholder="Search by job title, keywords..."
                         aria-label="Search by job title, keywords"

@@ -56,3 +56,51 @@ export const getDaysLeft = (deadline: string) => {
 
     return Math.round((endDay - todayDay) / 86_400_000)
 }
+
+const formatCompactAmount = (value: string) => {
+    const amount = Number(value)
+    if (!value || Number.isNaN(amount)) return ""
+
+    if (amount >= 1_000) {
+        return `$${(amount / 1_000).toLocaleString("en-US", {
+            maximumFractionDigits: 1,
+        })}k`
+    }
+
+    return `$${amount.toLocaleString("en-US")}`
+}
+
+// Compact salary range for headline stats, e.g. "$140k - $180k / yr".
+export const formatSalaryRange = (
+    job: Pick<JobForm, "minSalary" | "maxSalary" | "frequency">,
+) => {
+    const min = formatCompactAmount(job.minSalary)
+    const max = formatCompactAmount(job.maxSalary)
+
+    if (!min && !max) return "Not specified"
+
+    const range = min && max ? `${min} - ${max}` : min || max
+
+    return `${range} ${frequencySuffix[job.frequency] ?? ""}`.trim()
+}
+
+export const getLocationLabel = (
+    job: Pick<JobForm, "location" | "remote">,
+) => {
+    const location = job.location.trim()
+
+    if (!location) return job.remote ? "Remote" : "Not specified"
+
+    return job.remote && !/remote/i.test(location)
+        ? `${location} (Remote)`
+        : location
+}
+
+const bulletPrefix = /^\s*(?:[-*•]|\d+[.)])\s*/
+
+// Splits a free-text textarea value into readable bullet points.
+export const toBulletList = (value: string) =>
+    value
+        .split(/\r?\n|[•]/)
+        .map((line) => line.replace(bulletPrefix, "").trim())
+        .filter(Boolean)

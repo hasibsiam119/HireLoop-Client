@@ -18,4 +18,16 @@ export const normalizeJob = (
     responsibilities: String(job.responsibilities ?? ""),
     qualifications: String(job.qualifications ?? ""),
     applicants: Number(job.applicants) || 0,
+    description: job.description ? String(job.description) : undefined,
+    experience: job.experience ? String(job.experience) : undefined,
+    benefits: Array.isArray(job.benefits)
+        ? job.benefits.filter(Boolean).map(String)
+        : undefined,
+    companyOverview: job.companyOverview
+        ? String(job.companyOverview)
+        : undefined,
+    companySize: job.companySize ? String(job.companySize) : undefined,
+    companyWebsite: job.companyWebsite
+        ? String(job.companyWebsite)
+        : undefined,
 })
