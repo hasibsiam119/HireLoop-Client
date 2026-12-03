@@ -20,7 +20,11 @@ import type { JobListItem } from "@/lib/types/jobs"
 import { Button } from "../ui/button"
 import { useSession } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
-import { ApplyToAJob } from "@/lib/actions/applications"
+import { toast } from "react-toastify"
+import {
+    ApplyToAJob,
+    type NewApplication,
+} from "@/lib/actions/applications"
 
 const focusRing =
     "focus-visible:ring-2 focus-visible:ring-[#5c53fe]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#010103] focus-visible:outline-none"
@@ -82,27 +86,41 @@ export function JobDetailHeader({ job }: { job: JobListItem }) {
     const user = session?.user
 
     const router = useRouter()
-    const handleApplyClick = async() => {
+    const handleApplyClick = async () => {
         if (!user) {
             router.push(`/sign-in?redirect=/browse-jobs/${job._id}`)
             return
         }
 
-       else if (user.role !== "seeker") {
-        const application = {
-            jobId: job._id,
-            userId: user.id,
-            email: user.email,
-            jobTitle: job.title,
-
+        if (user.role !== "seeker") {
+            toast.error("Only job seekers can apply to jobs.")
+            return
         }
-        const res = await ApplyToAJob(application)
-        if(res.insertedId){
-            console.log("Application submitted successfully:", res)
-            router.push(`/browse-jobs`)
 
-        }}
-       }
+        const application: NewApplication = {
+            jobId: job._id,
+            jobTitle: job.title,
+            companyName: job.companyName,
+            jobType: job.jobType,
+            remote: job.remote,
+            location: job.location,
+            userId: user.id,
+            userName: user.name,
+            email: user.email,
+        }
+
+        try {
+            const res = await ApplyToAJob(application)
+            if (res.insertedId) {
+                toast.success("Application submitted successfully")
+                router.push("/browse-jobs")
+            } else {
+                toast.error("Failed to submit application")
+            }
+        } catch {
+            toast.error("Failed to submit application")
+        }
+    }
     
 
     return (
