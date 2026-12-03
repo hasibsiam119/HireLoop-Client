@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { authClient } from "@/lib/auth-client"
 import { Toast } from "@base-ui/react"
 import { toast } from "react-toastify"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 function GoogleIcon() {
   return (
@@ -65,6 +65,9 @@ type Role = (typeof ROLES)[number]["value"]
 export function SignUpForm() {
   const router = useRouter()
   const [role, setRole] = React.useState<Role>("seeker")
+  const searchParams = useSearchParams()
+  const redirectTo = searchParams.get("redirect") || "/"
+  console.log(redirectTo);
  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -74,7 +77,7 @@ export function SignUpForm() {
     const payload = {
       ...values,
       role,
-      callbackURL: "/", // A URL to redirect to after the user verifies their email (optional)
+      callbackURL: redirectTo, // A URL to redirect to after the user verifies their email (optional)
     }
 
     const { data, error } = await authClient.signUp.email(payload)

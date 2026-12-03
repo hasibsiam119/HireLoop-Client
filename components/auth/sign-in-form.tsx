@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 import { authClient } from "@/lib/auth-client"
 import { toast } from "react-toastify"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 
 function GoogleIcon() {
@@ -40,14 +40,16 @@ const focusRing =
 
 export  function SignInForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirectTo = searchParams.get("redirect") || "/"
  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-
+   
     const formData = new FormData(event.currentTarget)
    const values = Object.fromEntries(formData.entries()) as {  email: string, password: string }
     const { data, error } = await authClient.signIn.email({
     ...values,
-      callbackURL: "/",
+      callbackURL: redirectTo,
     
     })
 

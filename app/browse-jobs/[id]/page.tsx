@@ -5,8 +5,9 @@ import { notFound } from "next/navigation"
 import { JobDetailBody } from "@/components/jobs/job-detail-body"
 import { JobDetailHeader } from "@/components/jobs/job-detail-header"
 import { SiteNavbar } from "@/components/site-navbar"
-import { getJobById } from "@/lib/jobs/get-job-detail"
+
 import { formatSalaryRange, getLocationLabel } from "@/lib/jobs/format"
+import { getJobById } from "@/lib/api/jobs"
 
 type JobDetailsPageProps = {
     params: Promise<{ id: string }>

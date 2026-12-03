@@ -1,4 +1,4 @@
-import Link from "next/link"
+'use client'
 import {
     BadgeCheck,
     Bookmark,
@@ -17,6 +17,10 @@ import {
     getLocationLabel,
 } from "@/lib/jobs/format"
 import type { JobListItem } from "@/lib/types/jobs"
+import { Button } from "../ui/button"
+import { useSession } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
+import { ApplyToAJob } from "@/lib/actions/applications"
 
 const focusRing =
     "focus-visible:ring-2 focus-visible:ring-[#5c53fe]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#010103] focus-visible:outline-none"
@@ -74,9 +78,35 @@ export function JobDetailHeader({ job }: { job: JobListItem }) {
                   icon: CalendarDays,
               },
     ]
+    const  { data: session } = useSession()
+    const user = session?.user
+
+    const router = useRouter()
+    const handleApplyClick = async() => {
+        if (!user) {
+            router.push(`/sign-in?redirect=/browse-jobs/${job._id}`)
+            return
+        }
+
+       else if (user.role !== "seeker") {
+        const application = {
+            jobId: job._id,
+            userId: user.id,
+            email: user.email,
+            jobTitle: job.title,
+
+        }
+        const res = await ApplyToAJob(application)
+        if(res.insertedId){
+            console.log("Application submitted successfully:", res)
+            router.push(`/browse-jobs`)
+
+        }}
+       }
+    
 
     return (
-        <div className="space-y-3">
+                <div className="space-y-3">
             <section className="rounded-xl border border-white/10 bg-[#0b0b0d] p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-start gap-4">
@@ -122,12 +152,13 @@ export function JobDetailHeader({ job }: { job: JobListItem }) {
                             <Bookmark className="size-4" aria-hidden="true" />
                         </button>
 
-                        <Link
-                            href="/sign-in"
+                        <Button
+                            type="button"
+                            onClick={handleApplyClick}
                             className={`inline-flex h-10 items-center justify-center rounded-lg bg-white px-5 text-sm font-medium text-[#010103] transition-colors hover:bg-neutral-200 ${focusRing}`}
                         >
                             Apply Now
-                        </Link>
+                        </Button>
                     </div>
                 </div>
             </section>
