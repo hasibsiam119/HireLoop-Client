@@ -100,7 +100,7 @@ export function JobDetailHeader({ job }: { job: JobListItem }) {
         const countResult = await getapplicationsCount(`applicantId=${user.id}`)
 
         if(countResult.count>=10){
-            router.push('/payment')
+            router.push('/checkout')
             return
         } else{
             const application: NewApplication = {
