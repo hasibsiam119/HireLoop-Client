@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "react-toastify"
 import {
     ApplyToAJob,
+    getapplicationsCount,
     type NewApplication,
 } from "@/lib/actions/applications"
 
@@ -96,30 +97,39 @@ export function JobDetailHeader({ job }: { job: JobListItem }) {
             toast.error("Only job seekers can apply to jobs.")
             return
         }
+        const countResult = await getapplicationsCount(`applicantId=${user.id}`)
 
-        const application: NewApplication = {
-            jobId: job._id,
-            jobTitle: job.title,
-            companyName: job.companyName,
-            jobType: job.jobType,
-            remote: job.remote,
-            location: job.location,
-            userId: user.id,
-            userName: user.name,
-            email: user.email,
-        }
+        if(countResult.count>=10){
+            router.push('/payment')
+            return
+        } else{
+            const application: NewApplication = {
+                jobId: job._id,
+                jobTitle: job.title,
+                companyName: job.companyName,
+                jobType: job.jobType,
+                remote: job.remote,
+                location: job.location,
+                userId: user.id,
+                userName: user.name,
+                email: user.email,
+            }
 
-        try {
-            const res = await ApplyToAJob(application)
-            if (res.insertedId) {
-                toast.success("Application submitted successfully")
-                router.push("/browse-jobs")
-            } else {
+            try {
+                const res = await ApplyToAJob(application)
+                if (res.insertedId) {
+                    toast.success("Application submitted successfully")
+                    router.push("/browse-jobs")
+                } else {
+                    toast.error("Failed to submit application")
+                }
+            } catch {
                 toast.error("Failed to submit application")
             }
-        } catch {
-            toast.error("Failed to submit application")
+
         }
+
+  
     }
     
 

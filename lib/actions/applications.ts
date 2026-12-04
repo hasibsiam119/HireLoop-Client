@@ -2,6 +2,25 @@ import type { JobType } from "@/lib/types/jobs"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL
 
+export const getapplications = async(query = ""): Promise<Application[]> => {
+    const res = await fetch(`${BASE_URL}/applications?${query}`, { cache: "no-store" })
+
+    if (!res.ok) {
+        throw new Error(`Failed to fetch applications: ${res.status}`)
+    }
+
+    return res.json()
+}
+export const getapplicationsCount = async(query = ""): Promise<{count:number}> => {
+    const res = await fetch(`${BASE_URL}/applications/count?${query}`, { cache: "no-store" })
+
+    if (!res.ok) {
+        throw new Error(`Failed to fetch applications: ${res.status}`)
+    }
+
+    return res.json()
+}
+
 export const APPLICATION_STATUSES = [
     "Applied",
     "Under Review",
